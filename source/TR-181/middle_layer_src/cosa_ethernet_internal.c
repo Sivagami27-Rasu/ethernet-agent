@@ -381,7 +381,9 @@ CosaEthernetInitialize
     memset (&obj, 0, sizeof(appCallBack));
     obj.pGWP_act_EthWanLinkDown = EthWanLinkDown_callback;
     obj.pGWP_act_EthWanLinkUP   = EthWanLinkUp_callback;
+    CcspTraceInfo(("%s:calling GWP_RegisterEthWan_Callback to register\n",__FUNCTION__));
     GWP_RegisterEthWan_Callback ( &obj );
+
     //Initialise global data and initalise hal
     CosaDmlEthInit(NULL, (PANSC_HANDLE)pMyObject);
 #if defined (WAN_FAILOVER_SUPPORTED)
@@ -391,6 +393,7 @@ CosaEthernetInitialize
     if (RemoveIfFileExists(EWAN_LINK_DOWN_TEST_FILE) == 0)
     {
 	    CcspTraceInfo(("%s: Removed EWan failover simulation test file and bring up EWan Link\n", __FUNCTION__));
+	    CcspTraceInfo(("%s:calling EthWanLinkUp_callback\n",__FUNCTION__));
 	    EthWanLinkUp_callback();
     }
 #endif //WAN_FAILOVER_SUPPORTED

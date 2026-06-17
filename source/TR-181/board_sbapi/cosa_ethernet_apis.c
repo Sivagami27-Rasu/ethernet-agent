@@ -5462,7 +5462,7 @@ static ANSC_STATUS  GetWan_InterfaceName (char* wanoe_ifacename, int length) {
  */
 void EthWanLinkUp_callback() {
     char wanoe_ifname[WANOE_IFACENAME_LENGTH] = {0};
-
+    CcspTraceInfo(("DEBUG:entering EthWanLinkUp_callback\n"));
 #ifdef AUTOWAN_ENABLE
         char redirFlag[10]={0};
         char captivePortalEnable[10]={0};
@@ -5471,6 +5471,7 @@ void EthWanLinkUp_callback() {
 #if !defined(WAN_MANAGER_UNIFICATION_ENABLED)
         if (FALSE == isEthWanEnabled())
         {
+	    CcspTraceInfo(("DEBUG:isEthWanEnabled is false and return\n"));
             return;
         }
 #endif
@@ -5485,6 +5486,7 @@ void EthWanLinkUp_callback() {
          }
         }
     // phy link wan state should set to run dibbler client.
+    CcspTraceInfo(("DEBUG: entering EthWanLinkUp_callback to set phylink_wan_state up\n"));
     v_secure_system("sysevent set phylink_wan_state up");
 
     v_secure_system("sysevent set ethwan-initialized 1");
@@ -5879,9 +5881,10 @@ void* Wan_Failover_Simulation(void *arg)
 	pthread_mutex_lock(&Linkdownlock);
 	set_time(ethAgent_Link_Status.EWanLinkDownTimeout);
 	int rv;
-
+        CcspTraceInfo(("%s DEBUG: entering Wan_Failover_Simulation\n",__FUNCTION__));
 	if (ethAgent_Link_Status.EWanLinkDown == true)
 	{
+		CcspTraceInfo(("%s DEBUG: calling EthWanLinkDown_callback\n",__FUNCTION__));
 		EthWanLinkDown_callback(); // Link down
 		CreateFile(EWAN_LINK_DOWN_TEST_FILE);
 	}
@@ -5889,6 +5892,7 @@ void* Wan_Failover_Simulation(void *arg)
 	if (ethAgent_Link_Status.EWanLinkDownTimeout == 0)
 	{
 		// conditional wait
+		CcspTraceInfo(("%s DEBUG: pthread_cond_wait\n",__FUNCTION__));
 		pthread_cond_wait(&LinkdownCond, &Linkdownlock);
 	}
 	else
@@ -5909,8 +5913,10 @@ void* Wan_Failover_Simulation(void *arg)
 		ethAgent_Link_Status.EWanLinkDown = false;
 	}
 	// Bring up EWan Link
+	CcspTraceInfo(("%s DEBUG: calling EthWanLinkUp_callback func from wan failover simulation\n", __FUNCTION__));
 	EthWanLinkUp_callback();
 	// remove the file once the wan failover simulation is completed.
+	CcspTraceInfo(("%s DEBUG: calling RemoveIfFileExists \n", __FUNCTION__));
 	RemoveIfFileExists(EWAN_LINK_DOWN_TEST_FILE);
 	// release lock
 	pthread_mutex_unlock(&Linkdownlock);
